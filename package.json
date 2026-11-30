@@ -89,7 +89,7 @@
     "xss": "^1.0.17"
   },
   "devDependencies": {
-    "@loopback/build": "^13.0.0",
+    "@loopback/build": "^13.0.1",
     "@loopback/eslint-config": "^17.0.0",
     "@loopback/testlab": "^9.0.0",
     "@types/cookie-parser": "^1.4.10",
