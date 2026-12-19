@@ -1,38 +1,47 @@
-# Check out https://hub.docker.com/_/node to select a new base image
+# ==========================================
+# STAGE 1: Base Environment
+# ==========================================
+FROM node:26.15.1-alpine AS base
 
-# UPDATED BASE IMAGE: Using 'node:22-bookworm-slim' which is built on Debian Bookworm (slim)
-# and contains more recent security fixes to address reported vulnerabilities.
-FROM node:22.20.0-alpine
-
-# Update system packages to address known vulnerabilities (run as root)
-RUN apt-get update && \
-  apt-get upgrade -y && \
-  rm -rf /var/lib/apt/lists/*
-
-# Create app directory and set ownership to non-root `node` user
+RUN apk update && apk upgrade && rm -rf /var/cache/apk/*
 RUN mkdir -p /home/node/app && chown node:node /home/node/app
-
 WORKDIR /home/node/app
-
-# Switch to the non-root built-in user `node` for installing dependencies and running the app
 USER node
 
-# Install app dependencies
-# A wildcard is used to ensure both package.json AND package-lock.json are copied
-# where available (npm@5+)
 COPY --chown=node package*.json ./
 
-RUN npm install
-
-# Bundle app source code
+# ==========================================
+# STAGE 2: Development Configuration
+# ==========================================
+FROM base AS development
+RUN npm ci
 COPY --chown=node . .
+CMD [ "npm", "run", "dev" ]
 
+# ==========================================
+# STAGE 3: Production Build
+# ==========================================
+FROM development AS build
 RUN npm run build
+RUN npm prune --omit=dev
 
-# Expose the application port. This will be dynamically set by Docker Compose.
-ARG APP_DEFAULT_PORT=3000
-EXPOSE ${APP_DEFAULT_PORT}
+# ==========================================
+# STAGE 4: Final Hardened Production Runtime
+# ==========================================
+FROM node:26.15.1-alpine AS production
 
-# Command to run the application. Assuming your LoopBack app's entry point
-# is 'dist/index.js' after the build.
-CMD [ "node", "dist/index.js" ]
+RUN apk add --no-cache curl
+
+WORKDIR /home/node/app
+USER node
+
+COPY public ./public
+COPY database.sql .
+COPY test-data.sql .
+COPY --chown=node --from=build /home/node/app/node_modules ./node_modules
+COPY --chown=node --from=build /home/node/app/dist ./dist
+
+ENV HOST=0.0.0.0
+ENV PORT=3000
+
+CMD ["node", "dist/index.js"]
