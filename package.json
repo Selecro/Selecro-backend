@@ -51,7 +51,7 @@
   "dependencies": {
     "@loopback/authentication": "^13.0.1",
     "@loopback/authentication-jwt": "^0.17.1",
-    "@loopback/authorization": "^0.17.1",
+    "@loopback/authorization": "^0.17.2",
     "@loopback/boot": "^9.0.1",
     "@loopback/core": "^8.0.1",
     "@loopback/repository": "^9.0.0",
@@ -91,7 +91,7 @@
   "devDependencies": {
     "@loopback/build": "^13.0.2",
     "@loopback/eslint-config": "^17.0.0",
-    "@loopback/testlab": "^9.0.1",
+    "@loopback/testlab": "^9.0.2",
     "@types/cookie-parser": "^1.4.10",
     "@types/csurf": "^1.11.5",
     "@types/geoip-lite": "^1.4.4",
