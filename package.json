@@ -55,7 +55,7 @@
     "@loopback/boot": "^9.0.1",
     "@loopback/core": "^8.0.1",
     "@loopback/repository": "^9.0.0",
-    "@loopback/rest": "^16.0.1",
+    "@loopback/rest": "^16.0.2",
     "@loopback/rest-explorer": "^9.0.2",
     "@loopback/security": "^0.13.0",
     "@loopback/service-proxy": "^9.0.0",
